@@ -1,0 +1,189 @@
+---
+title: "P8105 Homework 1"
+author: "null"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    df_print: paged
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+## Problem 0.1
+This problem focuses on using R Markdown, GitHub for version control, and R Projects. The repository structure and this .Rmd file fulfill the requirements.
+
+## Problem 0.2
+This problem focuses on code styling. The code throughout this document follows good practices:
+- Meaningful variable names
+- One command per line
+- Clear explanations
+- No unnecessary code
+
+## Problem 1
+
+### Load necessary libraries
+```{r load_libraries}
+library(moderndive)
+library(tidyverse)
+```
+
+### Load the dataset
+```{r load_data}
+data("early_january_weather")
+```
+
+### Dataset Description
+```{r dataset_description}
+# Explore the dataset structure
+str(early_january_weather)
+
+# Get variable names
+names(early_january_weather)
+
+# Dataset dimensions
+dataset_rows <- nrow(early_january_weather)
+dataset_cols <- ncol(early_january_weather)
+
+# Calculate mean temperature
+mean_temp <- mean(early_january_weather$temp, na.rm = TRUE)
+
+# Display summary statistics
+summary(early_january_weather)
+```
+
+The `early_january_weather` dataset contains hourly weather data from early January 2013 at Newark Liberty International Airport (EWR). 
+
+**Key variables include:**
+- `origin`: Weather station (EWR)
+- `time_hour`: Date and hour of recording
+- `temp`: Temperature in degrees Fahrenheit
+- `humid`: Relative humidity
+- `wind_speed`: Wind speed in mph
+- `precip`: Precipitation in inches
+- `pressure`: Sea level pressure in millibars
+- `visib`: Visibility in miles
+
+**Dataset size:** The dataset has `r dataset_rows` rows (observations) and `r dataset_cols` columns (variables).
+
+**Mean temperature:** The mean temperature is `r round(mean_temp, 2)` degrees Fahrenheit.
+
+### Create Scatterplot
+```{r scatterplot}
+weather_plot <- ggplot(early_january_weather, aes(x = time_hour, y = temp, color = humid)) +
+  geom_point(alpha = 0.7) +
+  scale_color_viridis_c() +
+  labs(
+    title = "Temperature vs Time in Early January 2013",
+    subtitle = "Colored by Humidity",
+    x = "Time (Hour)",
+    y = "Temperature (°F)",
+    color = "Humidity"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+# Display the plot
+print(weather_plot)
+```
+
+### Pattern Description
+The scatterplot reveals several patterns:
+1. **Daily temperature cycles**: Clear oscillating pattern showing daily temperature variations with peaks during daytime and troughs at night
+2. **Overall trend**: Temperature generally increases over the time period from early to mid-January
+3. **Humidity relationship**: Higher humidity values (lighter colors) often correspond with warmer temperatures and potential precipitation events
+4. **Temperature range**: Temperatures range from approximately 25°F to 60°F during this period
+
+### Export the plot
+```{r export_plot}
+ggsave(
+  filename = "weather_scatterplot.png",
+  plot = weather_plot,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+```
+
+## Problem 2
+
+### Create the dataframe
+```{r create_dataframe}
+set.seed(123)  # For reproducibility
+
+problem2_df <- data.frame(
+  # Random sample from standard normal distribution
+  norm_sample = rnorm(10),
+  
+  # Logical vector indicating if elements > 0
+  logical_vec = rnorm(10) > 0,
+  
+  # Character vector
+  char_vec = c("a", "b", "c", "d", "e", "f", "g", "h", "i", "j"),
+  
+  # Factor vector with 3 levels
+  factor_vec = factor(
+    rep(c("Level1", "Level2", "Level3"), length.out = 10),
+    levels = c("Level1", "Level2", "Level3")
+  )
+)
+
+# Display the dataframe
+print(problem2_df)
+```
+
+### Calculate means of each variable
+```{r calculate_means}
+# Try to calculate mean of each variable
+mean_norm <- mean(problem2_df$norm_sample)
+mean_logical <- mean(problem2_df$logical_vec)
+mean_char <- mean(problem2_df$char_vec)
+mean_factor <- mean(problem2_df$factor_vec)
+
+# Display results
+cat("Mean of norm_sample:", mean_norm, "\n")
+cat("Mean of logical_vec:", mean_logical, "\n")
+cat("Mean of char_vec: Cannot calculate - returns NA with warning\n")
+cat("Mean of factor_vec: Cannot calculate - returns NA with warning\n")
+```
+
+**What works and what doesn't:**
+- **Works**: `norm_sample` (numeric) - mean can be calculated directly
+- **Works**: `logical_vec` (logical) - R treats TRUE as 1 and FALSE as 0
+- **Doesn't work**: `char_vec` (character) - characters have no numeric meaning
+- **Doesn't work**: `factor_vec` (factor) - factors are categorical, not numeric
+
+### Apply as.numeric function
+```{r coercion, results='hide'}
+# Apply as.numeric to logical, character, and factor variables
+# Note: results='hide' suppresses output as requested
+
+# Convert logical to numeric
+numeric_logical <- as.numeric(problem2_df$logical_vec)
+
+# Convert character to numeric
+numeric_char <- as.numeric(problem2_df$char_vec)
+
+# Convert factor to numeric
+numeric_factor <- as.numeric(problem2_df$factor_vec)
+```
+
+**What happens when applying `as.numeric()`:**
+
+1. **Logical → Numeric**: Converts FALSE to 0 and TRUE to 1. This is straightforward and preserves the binary nature of the data.
+
+2. **Character → Numeric**: Returns NA values with a warning. Characters cannot be directly converted to numbers unless they represent numeric values (e.g., "1", "2.5").
+
+3. **Factor → Numeric**: Converts to the underlying integer codes (1, 2, 3 for the three levels). This gives the internal representation, not the factor labels.
+
+**Explanation of mean() behavior:**
+This helps explain why:
+- Logical vectors can have their mean calculated (R automatically converts to 0s and 1s)
+- Character vectors cannot (no meaningful numeric conversion)
+- Factor vectors cannot directly have their mean calculated (they're categorical, not continuous), though `as.numeric()` reveals their internal integer coding
+
+The key insight is that R can only calculate means for numeric or logical data types. Logical values have an implicit numeric representation, while characters and factors do not have inherent numeric meaning for arithmetic operations.
+
+## Optional Survey
+The optional post-assignment survey can be completed after submission.
